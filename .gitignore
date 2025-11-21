@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+
+# Data and results
+*.p
+*.pkl
+raw_data/
+selected_data/
+poisoned_data/
+study_*/
+vlm_*/
+final_analysis/
+*.png
+*.jpg
+*.jpeg
+target.png
+
+# Models
+models/
+checkpoints/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Temporary files
+temp_*.png
