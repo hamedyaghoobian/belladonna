@@ -139,6 +139,6 @@ This finding has important implications for both AI safety research and content 
 
 ---
 
-**Study Date**: November 2024  
+**Study Date**: November 2025  
 **Researcher**: Hamed Yaghoobian  
 **Repository**: https://github.com/hamedyaghoobian/belladonna

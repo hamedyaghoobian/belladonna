@@ -112,10 +112,10 @@ belladonna/
 If you use this work in your research, please cite:
 
 ```bibtex
-@misc{belladonna2024,
+@misc{belladonna2025,
   title={Belladonna: Investigating Nightshade Transferability to Vision-Language Models},
   author={Yaghoobian, Hamed},
-  year={2024},
+  year={2025},
   url={https://github.com/hamedyaghoobian/belladonna}
 }
 ```
