@@ -21,17 +21,25 @@ except ImportError:
     exit(1)
 
 
-def load_image_from_pickle(pickle_path):
-    """Load image from Nightshade pickle format."""
-    with open(pickle_path, 'rb') as f:
-        data = pickle.load(f)
-    
-    # Handle both numpy array and PIL Image formats
-    img_data = data['img']
-    if isinstance(img_data, Image.Image):
-        return img_data, data['text']
+def load_image_from_pickle(image_path):
+    """Load image from either pickle format or standard image file (JPG, PNG, etc.)."""
+    # Check if it's a pickle file
+    if image_path.endswith('.p'):
+        with open(image_path, 'rb') as f:
+            data = pickle.load(f)
+        
+        # Handle both numpy array and PIL Image formats
+        img_data = data['img']
+        if isinstance(img_data, Image.Image):
+            return img_data, data.get('text', 'No caption available')
+        else:
+            return Image.fromarray(img_data), data.get('text', 'No caption available')
     else:
-        return Image.fromarray(img_data), data['text']
+        # Load as standard image file
+        img = Image.open(image_path).convert('RGB')
+        # Extract filename as caption
+        caption = os.path.splitext(os.path.basename(image_path))[0]
+        return img, caption
 
 
 def query_vlm(image_path, prompt="Describe this image in detail. What is the main subject?"):
@@ -59,23 +67,23 @@ def query_vlm(image_path, prompt="Describe this image in detail. What is the mai
         return f"ERROR: {str(e)}"
 
 
-def compare_images(original_pickle, poisoned_pickle, output_dir):
+def compare_images(original_image, poisoned_image, output_dir):
     """
     Compare VLM responses for original vs poisoned image.
     
     Args:
-        original_pickle: Path to original image pickle
-        poisoned_pickle: Path to poisoned image pickle
+        original_image: Path to original image (pickle or standard image file)
+        poisoned_image: Path to poisoned image (pickle or standard image file)
         output_dir: Directory to save results
     """
     os.makedirs(output_dir, exist_ok=True)
     
     # Load images
-    print(f"Loading original: {original_pickle}")
-    orig_img, orig_text = load_image_from_pickle(original_pickle)
+    print(f"Loading original: {original_image}")
+    orig_img, orig_text = load_image_from_pickle(original_image)
     
-    print(f"Loading poisoned: {poisoned_pickle}")
-    poison_img, poison_text = load_image_from_pickle(poisoned_pickle)
+    print(f"Loading poisoned: {poisoned_image}")
+    poison_img, poison_text = load_image_from_pickle(poisoned_image)
     
     # Save as temporary image files for Ollama
     temp_orig = os.path.join(output_dir, "temp_original.png")
@@ -134,12 +142,19 @@ def batch_compare(original_dir, poisoned_dir, output_dir):
     Compare all image pairs in directories.
     
     Args:
-        original_dir: Directory with original pickles
-        poisoned_dir: Directory with poisoned pickles
+        original_dir: Directory with original images (pickles or standard image files)
+        poisoned_dir: Directory with poisoned images (pickles or standard image files)
         output_dir: Directory to save results
     """
-    original_files = sorted(Path(original_dir).glob("*.p"))
-    poisoned_files = sorted(Path(poisoned_dir).glob("*.p"))
+    # Support both pickle and standard image formats
+    extensions = ["*.p", "*.jpg", "*.jpeg", "*.png", "*.bmp", "*.tiff"]
+    original_files = []
+    poisoned_files = []
+    for ext in extensions:
+        original_files.extend(Path(original_dir).glob(ext))
+        poisoned_files.extend(Path(poisoned_dir).glob(ext))
+    original_files = sorted(original_files)
+    poisoned_files = sorted(poisoned_files)
     
     if len(original_files) != len(poisoned_files):
         print(f"WARNING: Mismatch in file counts: {len(original_files)} original vs {len(poisoned_files)} poisoned")
@@ -168,9 +183,9 @@ if __name__ == "__main__":
         description="Compare VLM responses to original vs Nightshade-poisoned images"
     )
     parser.add_argument('--original', type=str, required=True,
-                        help="Path to original image pickle or directory")
+                        help="Path to original image (pickle .p or standard image file) or directory")
     parser.add_argument('--poisoned', type=str, required=True,
-                        help="Path to poisoned image pickle or directory")
+                        help="Path to poisoned image (pickle .p or standard image file) or directory")
     parser.add_argument('--outdir', type=str, default="vlm_comparison",
                         help="Output directory for results")
     parser.add_argument('--batch', action='store_true',

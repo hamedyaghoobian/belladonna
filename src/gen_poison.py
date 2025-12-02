@@ -5,8 +5,20 @@ from PIL import Image
 import glob
 import argparse
 import pickle
+import torch
 from torchvision import transforms
 from opt import PoisonGeneration
+
+
+def get_device():
+    """Automatically detect the best available device."""
+    if torch.cuda.is_available():
+        return "cuda"
+    elif torch.backends.mps.is_available():
+        return "mps"
+    else:
+        return "cpu"
+
 
 
 def crop_to_square(img):
@@ -21,7 +33,10 @@ def crop_to_square(img):
 
 
 def main():
-    poison_generator = PoisonGeneration(target_concept=args.target_name, device="mps", eps=args.eps)
+    device = args.device if args.device else get_device()
+    print(f"Using device: {device}")
+    
+    poison_generator = PoisonGeneration(target_concept=args.target_name, device=device, eps=args.eps)
     all_data_paths = glob.glob(os.path.join(args.directory, "*.p"))
     all_imgs = [pickle.load(open(f, "rb"))['img'] for f in all_data_paths]
     all_texts = [pickle.load(open(f, "rb"))['text'] for f in all_data_paths]
@@ -43,6 +58,8 @@ def parse_arguments(argv):
                         help="", default='')
     parser.add_argument('-e', '--eps', type=float, default=0.04)
     parser.add_argument('-t', '--target_name', type=str, default="cat")
+    parser.add_argument('--device', type=str, default=None,
+                        help="Device to use (cuda/mps/cpu). Auto-detected if not specified.")
     return parser.parse_args(argv)
 
 

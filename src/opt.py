@@ -37,7 +37,7 @@ class PoisonGeneration(object):
 
     def generate_target(self, prompts):
         torch.manual_seed(123)  # ensuring the target image is consistent across poison set
-        if torch.backends.mps.is_available():
+        if self.device == "mps" and torch.backends.mps.is_available():
             torch.mps.manual_seed(123)
         with torch.no_grad():
             target_imgs = self.full_sd_model(prompts, guidance_scale=7.5, num_inference_steps=50,

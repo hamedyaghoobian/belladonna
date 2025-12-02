@@ -14,11 +14,17 @@ Belladonna is a research project that studies how [Nightshade](https://github.co
 
 ### Prerequisites
 
-- macOS with Apple Silicon (M1/M2/M3/M4)
+- **macOS** (Apple Silicon M1/M2/M3/M4) **OR**
+- **Windows** (with NVIDIA GPU recommended) **OR**
+- **Linux** (with NVIDIA GPU recommended)
 - Python 3.10+
 - [Ollama](https://ollama.ai) with llama3.2-vision model
 
+> **Windows Users:** See [Windows Setup Guide](docs/WINDOWS_SETUP.md) for detailed instructions.
+
 ### Installation
+
+**macOS/Linux:**
 
 ```bash
 # Clone the repository
@@ -36,16 +42,26 @@ pip install -r requirements.txt
 ollama pull llama3.2-vision
 ```
 
+**Windows:**
+
+See the [Windows Setup Guide](docs/WINDOWS_SETUP.md) for detailed instructions including NVIDIA GPU setup.
+
 ### Run a Test
 
 ```bash
-# Start Ollama (in separate terminal)
+# Start Ollama (in separate terminal if needed)
 ollama serve
 
-# Run the comparison
-python compare_vlm.py \
+# Compare using pickle files
+python src/compare_vlm.py \
   --original test_data/original/0.p \
   --poisoned test_data/poisoned/0.p \
+  --outdir results
+
+# Or compare using standard image files (JPG, PNG, etc.)
+python src/compare_vlm.py \
+  --original images/original.jpg \
+  --poisoned images/poisoned.jpg \
   --outdir results
 ```
 
